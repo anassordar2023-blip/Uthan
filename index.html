@@ -96,10 +96,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script>
 /* ===== ১. Firebase-এর চারটি মান এখানে বসান (SETUP.md দেখুন) ===== */
 const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyDxbwT0Bc4FwMV5GwaCkUPQqAgAPCHJ_14",
+  authDomain: "uthan-f8225ni.firebaseapp.com",
+  projectId: "uthan-f8225ni",
+  appId: "1:385458619889:web:f9006d8317795309b97050"
 };
 /* ==================================================================== */
 
@@ -113,7 +113,9 @@ const el = (tag, cls, text) => {
   return e;
 };
 
-if (firebaseConfig.apiKey === "PASTE_HERE") {
+if (typeof firebase === "undefined") {
+  say("Firebase লোড হয়নি। ইন্টারনেট দেখুন, অথবা GitHub Pages-এর লিংকটি Chrome-এ খুলুন।");
+} else if (firebaseConfig.apiKey === "PASTE_HERE") {
   say("Firebase তথ্য এখনো বসানো হয়নি। index.html-এর firebaseConfig অংশটি পূরণ করুন।");
 } else {
   start();
