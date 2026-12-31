@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>উঠান</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#eef4ef;--card:#fff;--ink:#17302a;--soft:#52695f;--line:#c9d9ce;--main:#14624a;--on:#fff;--mark:#f2b33d;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c18;--card:#182a24;--ink:#e6f0ea;--soft:#9db5aa;--line:#2e473d;--main:#6fd0a8;--on:#0b1a14;--danger:#ff8a80}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri",system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:640px;margin:auto;padding:24px 16px 56px}
+h1{font:400 2.4rem/1.2 "Tiro Bangla",serif;margin:0;display:inline-block;border-bottom:6px solid var(--mark)}
+.tag{color:var(--soft);margin:10px 0 0}
+h2{font-size:1.1rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0}
+textarea{resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+button{font:500 15px "Hind Siliguri",sans-serif;border:1px solid var(--main);border-radius:99px;padding:8px 16px;background:none;color:var(--main);cursor:pointer}
+button.primary,button[aria-pressed="true"]{background:var(--main);color:var(--on)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.wide{width:100%}
+.soft{color:var(--soft);font-size:.9rem}
+.msg{min-height:1.5em;color:var(--danger);font-size:.92rem;margin:12px 0 0}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.who{font-weight:700}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.reply{border-left:3px solid var(--mark);padding:2px 0 2px 10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.balance{font-size:1.7rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>উঠান</h1>
+<p class="tag">মনের ভার একা বইবেন না। আপনার কথা লিখুন, অন্যরা পাশে দাঁড়াবে।</p>
+</header>
+
+<p class="msg" id="msg" role="status"></p>
+
+<section class="card" id="authCard" hidden>
+<h2>লগইন করুন</h2>
+<button class="primary wide" id="google">Google দিয়ে লগইন</button>
+<p class="soft" style="text-align:center;margin:10px 0">অথবা</p>
+<input id="email" type="email" placeholder="ইমেইল" autocomplete="email" aria-label="ইমেইল">
+<input id="pass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" aria-label="পাসওয়ার্ড">
+<div class="row">
+<button class="primary" id="login">লগইন</button>
+<button id="signup">নতুন অ্যাকাউন্ট</button>
+<button id="reset">পাসওয়ার্ড ভুলেছি</button>
+</div>
+</section>
+
+<section class="card" id="nameCard" hidden>
+<h2>আপনার ডাকনাম দিন</h2>
+<p class="soft">আসল নাম দেওয়া জরুরি নয়। ডাকনামই সবাই দেখবে।</p>
+<input id="name" maxlength="30" placeholder="যেমন: নীল আকাশ" aria-label="ডাকনাম">
+<button class="primary" id="create">শুরু করুন</button>
+</section>
+
+<div id="app" hidden>
+<section class="card">
+<div class="row between">
+<div><span class="soft">আপনি</span><div class="who" id="me"></div></div>
+<button id="out">লগআউট</button>
+</div>
+<p class="soft" style="margin:14px 0 0">ডেমো ব্যালান্স</p>
+<div class="balance" id="bal">…</div>
+<p class="soft">এটি শুধু খেলার মুদ্রা, আসল টাকা নয়। কেউ এর বদলে আসল টাকা চাইলে দেবেন না।</p>
+<select id="to" aria-label="প্রাপক"></select>
+<input id="amt" type="number" min="1" step="1" placeholder="কত ডেমো টাকা" aria-label="পরিমাণ">
+<button id="pay" class="wide">পাঠান</button>
+<p class="msg" id="payMsg" role="status"></p>
+</section>
+
+<section class="card">
+<h2>আপনার সমস্যার কথা লিখুন</h2>
+<textarea id="body" rows="4" maxlength="1500" placeholder="এখানে লিখুন…" aria-label="সমস্যা"></textarea>
+<div class="row between">
+<p class="soft" style="margin:0;flex:1 1 280px">ফোন নম্বর বা ঠিকানা লিখবেন না। জীবনের ঝুঁকি থাকলে এখনই ৯৯৯ নম্বরে ফোন করুন।</p>
+<button class="primary" id="send">পোস্ট করুন</button>
+</div>
+</section>
+
+<div id="list"></div>
+</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== ১. Firebase-এর চারটি মান এখানে বসান (SETUP.md দেখুন) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDxbwT0Bc4FwMV5GwaCkUPQqAgAPCHJ_14",
+  authDomain: "uthan-f8225ni.firebaseapp.com",
+  projectId: "uthan-f8225ni",
+  appId: "1:385458619889:web:f9006d8317795309b97050"
+};
+/* ==================================================================== */
+
+const $ = id => document.getElementById(id);
+const say = (t, node = $("msg")) => { node.textContent = t; };
+const num = n => n.toLocaleString("bn-BD");
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+if (typeof firebase === "undefined") {
+  say("Firebase লোড হয়নি। ইন্টারনেট দেখুন, অথবা GitHub Pages-এর লিংকটি Chrome-এ খুলুন।");
+} else if (firebaseConfig.apiKey === "PASTE_HERE") {
+  say("Firebase তথ্য এখনো বসানো হয়নি। index.html-এর firebaseConfig অংশটি পূরণ করুন।");
+} else {
+  start();
+}
+
+function start() {
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const FV = firebase.firestore.FieldValue;
+
+  let me = null, users = {}, sent = null, got = null, posts = [], subs = [];
+  const cards = new Map();
+  const nameOf = id => (users[id] && users[id].name) || "বেনামি";
+
+  function errText(e) {
+    const c = e && e.code;
+    if (c === "auth/invalid-email") return "ইমেইলটি ঠিক নেই।";
+    if (c === "auth/weak-password") return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+    if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found") return "ইমেইল বা পাসওয়ার্ড ঠিক নেই।";
+    if (c === "auth/email-already-in-use") return "এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।";
+    if (c === "auth/popup-closed-by-user") return "Google লগইন বন্ধ হয়ে গেছে।";
+    if (c === "auth/unauthorized-domain") return "এই সাইট Firebase-এ অনুমোদিত নয়। SETUP.md-এর Authorized domains ধাপ দেখুন।";
+    if (c === "permission-denied") return "অনুমতি নেই। Firestore rules ঠিকভাবে প্রকাশ হয়েছে কিনা দেখুন।";
+    return "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।";
+  }
+  const run = async fn => {
+    say("");
+    try { await fn(); } catch (e) { say(errText(e)); }
+  };
+
+  const sum = list => list.reduce((n, x) => n + x.amt, 0);
+  const balance = () => 1000 + sum(got || []) - sum(sent || []);
+  function showBalance() {
+    if (sent && got) $("bal").textContent = num(balance()) + " ৳ (ডেমো)";
+  }
+
+  function makeCard(id) {
+    const a = el("article", "post");
+    const who = el("div", "who");
+    const meta = el("div", "soft");
+    const text = el("div", "body");
+    const row = el("div", "row");
+    const like = el("button");
+    const openBtn = el("button", "", "উত্তর দেখুন ও লিখুন");
+    const area = el("div");
+    row.append(like, openBtn);
+    a.append(who, meta, text, row, area);
+
+    like.onclick = () => run(() => {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      const liked = p.likes.includes(me);
+      return db.doc("posts/" + id).update({
+        likes: liked ? FV.arrayRemove(me) : FV.arrayUnion(me)
+      });
+    });
+
+    openBtn.onclick = () => {
+      openBtn.hidden = true;
+      const list = el("div");
+      const input = el("textarea");
+      input.rows = 2;
+      input.maxLength = 800;
+      input.placeholder = "সহানুভূতি নিয়ে লিখুন…";
+      input.setAttribute("aria-label", "উত্তর");
+      const send = el("button", "primary", "উত্তর দিন");
+      const ref = db.collection("posts/" + id + "/replies");
+      area.append(list, input, send);
+      subs.push(ref.orderBy("t").limit(100).onSnapshot(s => {
+        list.replaceChildren(...s.docs.map(d =>
+          el("div", "reply", nameOf(d.data().uid) + ": " + d.data().body)));
+      }, e => say(errText(e))));
+      send.onclick = () => run(async () => {
+        const body = input.value.trim();
+        if (!body) return;
+        await ref.add({ body, uid: me, t: Date.now() });
+        input.value = "";
+      });
+    };
+    return a;
+  }
+
+  function render() {
+    const nodes = posts.map(p => {
+      if (!cards.has(p.id)) cards.set(p.id, makeCard(p.id));
+      const a = cards.get(p.id);
+      const [who, meta, text, row] = a.children;
+      const like = row.children[0];
+      const liked = p.likes.includes(me);
+      who.textContent = nameOf(p.uid);
+      meta.textContent = new Date(p.t).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" });
+      text.textContent = p.body;
+      like.textContent = (liked ? "♥ " : "♡ ") + "পাশে আছি · " + num(p.likes.length);
+      like.setAttribute("aria-pressed", String(liked));
+      return a;
+    });
+    if (!posts.length) nodes.push(el("p", "soft", "এখনো কোনো পোস্ট নেই। প্রথম কথাটি আপনিই বলুন।"));
+    $("list").replaceChildren(...nodes);
+  }
+
+  auth.onAuthStateChanged(u => {
+    subs.forEach(f => f());
+    subs = [];
+    cards.clear();
+    sent = got = null;
+    users = {};
+    posts = [];
+    me = u ? u.uid : null;
+    $("authCard").hidden = !!u;
+    $("nameCard").hidden = true;
+    $("app").hidden = true;
+    $("list").replaceChildren();
+    if (!u) return;
+
+    const listen = (q, f) => subs.push(q.onSnapshot(f, e => say(errText(e))));
+
+    listen(db.collection("users"), s => {
+      users = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+      const has = !!users[me];
+      if (!has && s.metadata.fromCache) return;
+      $("nameCard").hidden = has;
+      $("app").hidden = !has;
+      $("me").textContent = has ? users[me].name : "";
+      const keep = $("to").value;
+      $("to").replaceChildren(
+        new Option("কাকে পাঠাবেন?", ""),
+        ...Object.keys(users).filter(i => i !== me)
+          .map(i => new Option(users[i].name + " (" + i.slice(-4) + ")", i)));
+      $("to").value = keep;
+      render();
+    });
+
+    listen(db.collection("tx").where("from", "==", me), s => {
+      sent = s.docs.map(d => d.data());
+      showBalance();
+    });
+    listen(db.collection("tx").where("to", "==", me), s => {
+      got = s.docs.map(d => d.data());
+      showBalance();
+    });
+    listen(db.collection("posts").orderBy("t", "desc").limit(50), s => {
+      posts = s.docs.map(d => ({ ...d.data(), id: d.id, likes: d.data().likes || [] }));
+      render();
+    });
+  });
+
+  $("google").onclick = () => run(() => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+  $("login").onclick = () => run(() => auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value));
+  $("signup").onclick = () => run(() => auth.createUserWithEmailAndPassword($("email").value.trim(), $("pass").value));
+  $("reset").onclick = () => run(async () => {
+    await auth.sendPasswordResetEmail($("email").value.trim());
+    say("পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।");
+  });
+  $("out").onclick = () => run(() => auth.signOut());
+  $("create").onclick = () => run(async () => {
+    const name = $("name").value.trim();
+    if (!name) return say("ডাকনাম লিখুন।");
+    await db.doc("users/" + me).set({ name });
+  });
+  $("send").onclick = () => run(async () => {
+    const body = $("body").value.trim();
+    if (!body) return say("আগে কিছু লিখুন।");
+    await db.collection("posts").add({ body, uid: me, likes: [], t: Date.now() });
+    $("body").value = "";
+  });
+  $("pay").onclick = () => run(async () => {
+    const to = $("to").value, amt = Number($("amt").value);
+    const pm = t => say(t, $("payMsg"));
+    if (!to) return pm("প্রাপক বেছে নিন।");
+    if (!Number.isInteger(amt) || amt < 1) return pm("১ বা তার বেশি পূর্ণ সংখ্যা লিখুন।");
+    if (amt > 1000) return pm("একবারে সর্বোচ্চ ১০০০ ডেমো টাকা পাঠানো যায়।");
+    if (amt > balance()) return pm("আপনার ব্যালান্সের বেশি পাঠানো যাবে না।");
+    await db.collection("tx").add({ from: me, to, amt, t: Date.now() });
+    $("amt").value = "";
+    pm(nameOf(to) + " কে পাঠানো হয়েছে।");
+  });
+}
+</script>
+</body>
+</html>
